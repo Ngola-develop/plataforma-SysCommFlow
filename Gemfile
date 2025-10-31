@@ -84,5 +84,5 @@ gem 'sassc-rails' # ou
 gem 'cssbundling-rails' # se você estiver usando CSS bundling
 
 # MVP Payment and Delivery System
-gem 'stripe', '~> 10.0'
+gem 'stripe', '~> 17.1'
 gem 'mail'
