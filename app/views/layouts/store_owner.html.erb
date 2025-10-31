@@ -1,0 +1,131 @@
+<!-- ===== LAYOUT STORE OWNER ===== -->
+
+<!-- app/views/layouts/store_owner.html.erb -->
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Painel do Proprietário - SysCommFlow</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+      :root {
+        --primary-blue: #0066CC;
+        --secondary-blue: #004299;
+        --sidebar-bg: #2C3E50;
+      }
+      
+      .sidebar {
+        background-color: var(--sidebar-bg);
+        min-height: 100vh;
+      }
+      
+      .sidebar .nav-link {
+        color: #BDC3C7;
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin: 2px 8px;
+      }
+      
+      .sidebar .nav-link:hover, .sidebar .nav-link.active {
+        background-color: var(--primary-blue);
+        color: white;
+      }
+      
+      .main-content {
+        background-color: #F8F9FA;
+        min-height: 100vh;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar">
+          <div class="p-3">
+            <h5 class="text-white mb-4">
+              <i class="fas fa-store me-2"></i>
+              Painel do Proprietário
+            </h5>
+            
+            <nav class="nav flex-column">
+              <%= link_to store_owner_root_path, class: "nav-link #{'active' if current_page?(store_owner_root_path)}" do %>
+                <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+              <% end %>
+              
+              <%= link_to store_owner_stores_path, class: "nav-link #{'active' if controller_name == 'stores'}" do %>
+                <i class="fas fa-store me-2"></i> Minhas Lojas
+              <% end %>
+              
+              <% if current_user.stores.any? %>
+                <div class="mt-3">
+                  <small class="text-muted px-3">LOJAS RÁPIDAS</small>
+                  <% current_user.stores.limit(3).each do |store| %>
+                    <%= link_to store_owner_store_products_path(store), class: "nav-link small" do %>
+                      <i class="fas fa-box me-2"></i> <%= truncate(store.name, length: 20) %>
+                    <% end %>
+                  <% end %>
+                </div>
+              <% end %>
+              
+              <hr class="text-muted">
+              
+              <%= link_to root_path, class: "nav-link" do %>
+                <i class="fas fa-home me-2"></i> Ver Site
+              <% end %>
+              
+              <%= link_to destroy_user_session_path, method: :delete, class: "nav-link text-danger" do %>
+                <i class="fas fa-sign-out-alt me-2"></i> Sair
+              <% end %>
+            </nav>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+          <div class="p-4">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div>
+                <h4 class="fw-bold mb-1">Olá, <%= current_user.first_name %>!</h4>
+                <p class="text-muted mb-0">Gerencie suas lojas e produtos</p>
+              </div>
+              <div class="text-end">
+                <small class="text-muted">Hoje é <%= l(Date.current, format: :long) %></small>
+              </div>
+            </div>
+
+            <!-- Flash Messages -->
+            <% if notice %>
+              <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <%= notice %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            <% end %>
+
+            <% if alert %>
+              <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <%= alert %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            <% end %>
+
+            <!-- Content -->
+            <%= yield %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

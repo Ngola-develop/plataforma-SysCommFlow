@@ -1,0 +1,75 @@
+pt-BR:
+  activerecord:
+    models:
+      user: "Usuário"
+      store: "Loja"
+      product: "Produto"
+      category: "Categoria"
+      price: "Preço"
+      order: "Pedido"
+    attributes:
+      user:
+        first_name: "Nome"
+        last_name: "Sobrenome"
+        email: "E-mail"
+        password: "Senha"
+        password_confirmation: "Confirmação da Senha"
+        role: "Tipo de Conta"
+      store:
+        name: "Nome da Loja"
+        description: "Descrição"
+        logo_url: "URL do Logo"
+        banner_url: "URL do Banner"
+        address: "Endereço"
+        phone: "Telefone"
+        email: "E-mail"
+        active: "Ativa"
+      product:
+        name: "Nome do Produto"
+        description: "Descrição"
+        stock_quantity: "Quantidade em Estoque"
+        image_url: "URL da Imagem"
+        active: "Ativo"
+        category_id: "Categoria"
+      category:
+        name: "Nome da Categoria"
+        description: "Descrição"
+      price:
+        amount: "Valor"
+        start_date: "Data de Início"
+        end_date: "Data de Fim"
+        active: "Ativo"
+  simple_form:
+    labels:
+      defaults:
+        email: "E-mail"
+        password: "Senha"
+        password_confirmation: "Confirme a Senha"
+        remember_me: "Lembrar-me"
+    placeholders:
+      user:
+        email: "seu@email.com"
+        password: "Mínimo 6 caracteres"
+    hints:
+      user:
+        email: "Usaremos para login e comunicação"
+        password: "Deixe em branco se não quiser alterar"
+
+
+  devise:
+    registrations:
+      signed_up: "Bem-vindo! Sua conta foi criada com sucesso."
+      signed_up_but_unconfirmed: "Sua conta foi criada, mas ainda precisa ser confirmada por e-mail."
+      updated: "Sua conta foi atualizada com sucesso."
+      destroyed: "Sua conta foi removida com sucesso. Esperamos vê-lo novamente!"
+    sessions:
+      signed_in: "Login realizado com sucesso."
+      signed_out: "Logout efetuado com sucesso."
+      already_signed_out: "Você já saiu da sua conta."
+    passwords:
+      send_instructions: "As instruções para redefinir sua senha foram enviadas para o seu e-mail."
+      updated: "Sua senha foi alterada com sucesso."
+      updated_not_active: "Sua senha foi alterada, mas sua conta ainda não está ativa."
+    confirmations:
+      send_instructions: "Você receberá um e-mail com instruções para confirmar sua conta."
+      confirmed: "Sua conta foi confirmada com sucesso. Bem-vindo de volta!"

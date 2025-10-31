@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirmação do Pedido</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background: #007bff; color: white; padding: 20px; text-align: center; }
+    .content { padding: 20px; background: #f8f9fa; }
+    .order-details { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; }
+    .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+    .btn { display: inline-block; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+    th { background: #f8f9fa; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎉 Pedido Confirmado!</h1>
+      <p>Obrigado por escolher o SysCommFlow</p>
+    </div>
+
+    <div class="content">
+      <h2>Olá, <%= @user.first_name %>!</h2>
+      
+      <p>Seu pedido foi confirmado com sucesso! Aqui estão os detalhes:</p>
+
+      <div class="order-details">
+        <h3>Pedido #<%= @order.id %></h3>
+        <p><strong>Loja:</strong> <%= @store.name %></p>
+        <p><strong>Data:</strong> <%= @order.created_at.strftime("%d/%m/%Y às %H:%M") %></p>
+        <p><strong>Status:</strong> <span style="color: #28a745;"><%= @order.status.humanize %></span></p>
+
+        <h4>Itens do Pedido:</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Quantidade</th>
+              <th>Preço Unit.</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @order.order_items.each do |item| %>
+              <tr>
+                <td><%= item.product.name %></td>
+                <td><%= item.quantity %></td>
+                <td>R$ <%= number_with_precision(item.unit_price, precision: 2) %></td>
+                <td>R$ <%= number_with_precision(item.total_price, precision: 2) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+
+        <div style="text-align: right; margin-top: 20px;">
+          <p><strong>Subtotal: R$ <%= number_with_precision(@order.total_amount, precision: 2) %></strong></p>
+          <p><strong>Taxa de Entrega: R$ <%= number_with_precision(@order.delivery_fee, precision: 2) %></strong></p>
+          <p style="font-size: 18px; color: #007bff;"><strong>Total: R$ <%= number_with_precision(@order.total_with_delivery, precision: 2) %></strong></p>
+        </div>
+
+        <h4>Endereço de Entrega:</h4>
+        <p>
+          <%= @order.delivery_address %><br>
+          <%= @order.delivery_city %> - <%= @order.delivery_state %><br>
+          CEP: <%= @order.delivery_zipcode %>
+        </p>
+
+        <% if @order.estimated_delivery_date %>
+          <h4>Previsão de Entrega:</h4>
+          <p><%= @order.estimated_delivery_date.strftime("%d/%m/%Y") %></p>
+        <% end %>
+      </div>
+
+      <div style="text-align: center; margin: 30px 0;">
+        <a href="<%= Rails.application.routes.url_helpers.order_url(@order) %>" class="btn">
+          Acompanhar Pedido
+        </a>
+      </div>
+
+      <p>Você receberá atualizações por email conforme o status do seu pedido for alterado.</p>
+      
+      <p>Se tiver alguma dúvida, entre em contato conosco.</p>
+    </div>
+
+    <div class="footer">
+      <p>SysCommFlow - Conectando lojas e clientes</p>
+      <p>Este é um email automático, não responda a esta mensagem.</p>
+    </div>
+  </div>
+</body>
+</html>

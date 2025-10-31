@@ -1,0 +1,177 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header">
+          <h4 class="mb-0">
+            <i class="fas fa-credit-card me-2"></i>Finalizar Pagamento
+          </h4>
+        </div>
+        <div class="card-body">
+          <!-- Resumo do Pedido -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <h6 class="text-muted">Pedido #<%= @order.id %></h6>
+              <p class="mb-1"><strong>Loja:</strong> <%= @order.store.name %></p>
+              <p class="mb-1"><strong>Data:</strong> <%= @order.created_at.strftime("%d/%m/%Y") %></p>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-muted">Endereço de Entrega</h6>
+              <p class="mb-1"><%= @order.delivery_address %></p>
+              <p class="mb-1"><%= @order.delivery_city %> - <%= @order.delivery_state %></p>
+              <p class="mb-0">CEP: <%= @order.delivery_zipcode %></p>
+            </div>
+          </div>
+
+          <!-- Itens do Pedido -->
+          <div class="table-responsive mb-4">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Quantidade</th>
+                  <th>Preço Unit.</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @order.order_items.each do |item| %>
+                  <tr>
+                    <td><%= item.product.name %></td>
+                    <td><%= item.quantity %></td>
+                    <td>R$ <%= number_with_precision(item.unit_price, precision: 2) %></td>
+                    <td>R$ <%= number_with_precision(item.total_price, precision: 2) %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Totais -->
+          <div class="row">
+            <div class="col-md-6 offset-md-6">
+              <div class="d-flex justify-content-between mb-2">
+                <span>Subtotal:</span>
+                <span>R$ <%= number_with_precision(@order.total_amount, precision: 2) %></span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>Taxa de Entrega:</span>
+                <span>R$ <%= number_with_precision(@order.delivery_fee, precision: 2) %></span>
+              </div>
+              <hr>
+              <div class="d-flex justify-content-between mb-3">
+                <strong>Total:</strong>
+                <strong>R$ <%= number_with_precision(@order.total_with_delivery, precision: 2) %></strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formulário de Pagamento -->
+          <div class="payment-section">
+            <h5 class="mb-3">Dados do Cartão</h5>
+            
+            <%= form_with url: order_payment_path(@order), method: :post, local: true, id: "payment-form" do |form| %>
+              <%= form.hidden_field :payment_intent_id, id: "payment-intent-id" %>
+              
+              <div class="row">
+                <div class="col-md-12 mb-3">
+                  <label class="form-label">Número do Cartão</label>
+                  <div id="card-number" class="form-control"></div>
+                </div>
+              </div>
+              
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Mês</label>
+                  <div id="card-expiry" class="form-control"></div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Ano</label>
+                  <div id="card-expiry" class="form-control"></div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">CVC</label>
+                  <div id="card-cvc" class="form-control"></div>
+                </div>
+              </div>
+              
+              <div id="card-errors" class="alert alert-danger d-none"></div>
+              
+              <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg" id="submit-payment">
+                  <i class="fas fa-lock me-2"></i>Pagar R$ <%= number_with_precision(@order.total_with_delivery, precision: 2) %>
+                </button>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stripe Elements Script -->
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+  // Configuração do Stripe
+  const stripe = Stripe('<%= Rails.application.credentials.stripe[:publishable_key] %>');
+  const elements = stripe.elements();
+
+  // Criar elementos do cartão
+  const cardNumber = elements.create('cardNumber');
+  const cardExpiry = elements.create('cardExpiry');
+  const cardCvc = elements.create('cardCvc');
+
+  // Montar elementos
+  cardNumber.mount('#card-number');
+  cardExpiry.mount('#card-expiry');
+  cardCvc.mount('#card-cvc');
+
+  // Manipular envio do formulário
+  const form = document.getElementById('payment-form');
+  const submitButton = document.getElementById('submit-payment');
+  const errorsDiv = document.getElementById('card-errors');
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    
+    submitButton.disabled = true;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processando...';
+    
+    try {
+      const {token, error} = await stripe.createToken(cardNumber);
+      
+      if (error) {
+        errorsDiv.textContent = error.message;
+        errorsDiv.classList.remove('d-none');
+        submitButton.disabled = false;
+        submitButton.innerHTML = '<i class="fas fa-lock me-2"></i>Pagar R$ <%= number_with_precision(@order.total_with_delivery, precision: 2) %>';
+      } else {
+        // Criar Payment Intent
+        const response = await fetch('<%= new_order_payment_path(@order) %>', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': document.querySelector('[name="authenticity_token"]').value
+          },
+          body: JSON.stringify({
+            payment_method: token.id,
+            amount: <%= (@order.total_with_delivery * 100).to_i %>
+          })
+        });
+        
+        const paymentIntent = await response.json();
+        
+        if (paymentIntent.client_secret) {
+          document.getElementById('payment-intent-id').value = paymentIntent.id;
+          form.submit();
+        }
+      }
+    } catch (err) {
+      errorsDiv.textContent = 'Erro ao processar pagamento. Tente novamente.';
+      errorsDiv.classList.remove('d-none');
+      submitButton.disabled = false;
+      submitButton.innerHTML = '<i class="fas fa-lock me-2"></i>Pagar R$ <%= number_with_precision(@order.total_with_delivery, precision: 2) %>';
+    }
+  });
+</script>

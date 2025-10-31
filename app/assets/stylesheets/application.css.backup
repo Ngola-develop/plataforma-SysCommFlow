@@ -1,0 +1,68 @@
+/*
+ *= require_tree .
+ *= require_self
+ */
+
+/* SysCommFlow Custom Styles */
+:root {
+  --primary-blue: #0066CC;
+  --secondary-blue: #004299;
+  --light-blue: #E6F2FF;
+  --dark-gray: #2C3E50;
+  --light-gray: #F8F9FA;
+}
+
+/* Navbar customizations */
+.navbar-brand {
+  font-weight: bold;
+  color: var(--primary-blue) !important;
+}
+
+/* Button customizations */
+.btn-primary {
+  background-color: var(--primary-blue);
+  border-color: var(--primary-blue);
+}
+
+.btn-primary:hover {
+  background-color: var(--secondary-blue);
+  border-color: var(--secondary-blue);
+}
+
+/* Hero section */
+.hero-section {
+  background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+  color: white;
+  padding: 80px 0;
+}
+
+/* Card animations */
+.store-card, .product-card {
+  transition: transform 0.3s, box-shadow 0.3s;
+  border: none;
+  box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+}
+
+.store-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+/* Price display */
+.price-display {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--primary-blue);
+}
+
+/* Form improvements */
+.form-control:focus {
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+}
+
+/* Flash messages */
+.alert {
+  border: none;
+  border-radius: 8px;
+}

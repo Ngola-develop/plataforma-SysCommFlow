@@ -1,0 +1,90 @@
+<!-- app/views/store_owner/stores/new.html.erb -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold">Nova Loja</h2>
+  <%= link_to store_owner_stores_path, class: "btn btn-outline-secondary" do %>
+    <i class="fas fa-arrow-left me-2"></i> Voltar
+  <% end %>
+</div>
+
+<%= render 'form' %>
+
+<!-- app/views/store_owner/stores/index.html.erb -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold">Minhas Lojas</h2>
+  <%= link_to new_store_owner_store_path, class: "btn btn-primary" do %>
+    <i class="fas fa-plus me-2"></i> Nova Loja
+  <% end %>
+</div>
+
+<% if @stores.any? %>
+  <div class="row">
+    <% @stores.each do |store| %>
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+          <% if store.banner_url.present? %>
+            <img src="<%= store.banner_url %>" class="card-img-top" style="height: 200px; object-fit: cover;">
+          <% else %>
+            <div class="bg-primary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+              <i class="fas fa-store-alt fs-1"></i>
+            </div>
+          <% end %>
+          
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <% if store.logo_url.present? %>
+                <img src="<%= store.logo_url %>" class="rounded me-3" style="width: 40px; height: 40px; object-fit: cover;">
+              <% else %>
+                <div class="bg-secondary rounded me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                  <i class="fas fa-store text-white"></i>
+                </div>
+              <% end %>
+              <h5 class="card-title mb-0"><%= store.name %></h5>
+            </div>
+            
+            <p class="card-text"><%= truncate(store.description, length: 80) %></p>
+            
+            <div class="row text-center mb-3">
+              <div class="col-4">
+                <small class="text-muted">Produtos</small>
+                <div class="fw-bold"><%= store.products.count %></div>
+              </div>
+              <div class="col-4">
+                <small class="text-muted">Categorias</small>
+                <div class="fw-bold"><%= store.categories.count %></div>
+              </div>
+              <div class="col-4">
+                <small class="text-muted">Status</small>
+                <div>
+                  <span class="badge bg-<%= store.active? ? 'success' : 'danger' %>">
+                    <%= store.active? ? 'Ativa' : 'Inativa' %>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card-footer bg-transparent">
+            <div class="d-flex gap-2">
+              <%= link_to store_owner_store_path(store), class: "btn btn-primary flex-fill" do %>
+                <i class="fas fa-eye me-1"></i> Ver
+              <% end %>
+              <%= link_to edit_store_owner_store_path(store), class: "btn btn-outline-secondary flex-fill" do %>
+                <i class="fas fa-edit me-1"></i> Editar
+              <% end %>
+              <%= link_to store_path(store), class: "btn btn-outline-info flex-fill", target: "_blank" do %>
+                <i class="fas fa-external-link-alt me-1"></i> Site
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="text-center py-5">
+    <i class="fas fa-store-slash fa-4x text-muted mb-4"></i>
+    <h3 class="text-muted mb-3">Nenhuma loja ainda</h3>
+    <p class="text-muted mb-4">Crie sua primeira loja e comece a vender online!</p>
+    <%= link_to "Criar Primeira Loja", new_store_owner_store_path, class: "btn btn-primary btn-lg" %>
+  </div>
+<% end %>

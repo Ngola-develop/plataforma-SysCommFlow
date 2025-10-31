@@ -1,0 +1,2 @@
+module StoreOwner::ApplicationsHelper
+end

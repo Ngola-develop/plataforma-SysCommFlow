@@ -1,0 +1,173 @@
+<!-- ===== STORE PRODUCTS ===== -->
+<!-- app/views/stores/products.html.erb -->
+<div class="container-fluid p-0">
+  <!-- Store Header (menor que na show) -->
+  <div class="position-relative">
+    <% if @store.banner_url.present? %>
+      <img src="<%= @store.banner_url %>" class="w-100" style="height: 200px; object-fit: cover;">
+    <% else %>
+      <div class="bg-primary w-100 d-flex align-items-center justify-content-center" style="height: 200px;">
+        <i class="fas fa-store-alt text-white" style="font-size: 3rem;"></i>
+      </div>
+    <% end %>
+    
+    <div class="position-absolute bottom-0 start-0 w-100 bg-dark bg-opacity-75 text-white p-3">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-2">
+            <% if @store.logo_url.present? %>
+              <img src="<%= @store.logo_url %>" class="rounded-circle border border-2 border-white" style="width: 70px; height: 70px; object-fit: cover;">
+            <% else %>
+              <div class="bg-secondary rounded-circle border border-2 border-white d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                <i class="fas fa-store text-white"></i>
+              </div>
+            <% end %>
+          </div>
+          <div class="col-md-8">
+            <h2 class="fw-bold mb-1"><%= @store.name %></h2>
+            <p class="mb-2">Todos os produtos</p>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><%= link_to "Início", root_path, class: "text-white text-decoration-none" %></li>
+                <li class="breadcrumb-item"><%= link_to "Lojas", stores_path, class: "text-white text-decoration-none" %></li>
+                <li class="breadcrumb-item"><%= link_to @store.name, store_path(@store), class: "text-white text-decoration-none" %></li>
+                <li class="breadcrumb-item active text-white" aria-current="page">Produtos</li>
+              </ol>
+            </nav>
+          </div>
+          <div class="col-md-2 text-end">
+            <%= link_to "Voltar", store_path(@store), class: "btn btn-light" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+  <!-- Filtros e Busca -->
+  <div class="mb-4">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title mb-3">
+          <i class="fas fa-filter me-2"></i>Filtrar Produtos
+        </h5>
+        <%= form_with url: products_store_path(@store), method: :get, local: true, class: "row g-3" do |form| %>
+          <div class="col-md-6">
+            <%= form.text_field :search, 
+                placeholder: "Buscar produtos...", 
+                value: params[:search], 
+                class: "form-control" %>
+          </div>
+          <div class="col-md-4">
+            <%= form.select :category_id, 
+                options_from_collection_for_select(@categories, :id, :name, params[:category_id]), 
+                { prompt: "Todas as categorias" }, 
+                { class: "form-select" } %>
+          </div>
+          <div class="col-md-2">
+            <%= form.submit "Filtrar", class: "btn btn-primary w-100" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Informações dos resultados -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">
+      <% if params[:search].present? %>
+        Resultados para "<%= params[:search] %>"
+      <% elsif params[:category_id].present? %>
+        <%= @categories.find(params[:category_id]).name %>
+      <% else %>
+        Todos os Produtos
+      <% end %>
+    </h3>
+    <span class="text-muted">
+      <i class="fas fa-box me-1"></i>
+      <%= pluralize(@products.count, 'produto', 'produtos') %> encontrado<%= 's' if @products.count != 1 %>
+    </span>
+  </div>
+
+  <% if @products.any? %>
+    <!-- Grid de produtos -->
+    <div class="row">
+      <% @products.each do |product| %>
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+          <div class="card product-card h-100">
+            <% if product.image_url.present? %>
+              <img src="<%= product.image_url %>" class="card-img-top" style="height: 200px; object-fit: cover;">
+            <% else %>
+              <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="fas fa-box text-muted fs-1"></i>
+              </div>
+            <% end %>
+            
+            <div class="card-body d-flex flex-column">
+              <h6 class="card-title"><%= product.name %></h6>
+              <p class="card-text text-muted small flex-grow-1">
+                <%= truncate(product.description, length: 60) %>
+              </p>
+              
+              <div class="mt-auto">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="text-primary fw-bold fs-5">
+                    R$ <%= number_with_precision(product.price_amount, precision: 2) %>
+                  </span>
+                  <small class="text-muted"><%= product.category.name %></small>
+                </div>
+                
+                <div class="d-grid gap-2">
+                  <%= link_to "Ver Produto", store_product_path(@store, product), class: "btn btn-primary btn-sm" %>
+                  <%= button_to "Carrinho", cart_index_path, 
+                      params: { product_id: product.id }, 
+                      method: :post, 
+                      class: "btn btn-outline-primary btn-sm" %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Paginação (se estiver usando kaminari) -->
+    <% if @products.respond_to?(:current_page) %>
+      <div class="row mt-4">
+        <div class="col-12 d-flex justify-content-center">
+          <%= paginate @products %>
+        </div>
+      </div>
+    <% end %>
+
+  <% else %>
+    <!-- Estado vazio -->
+    <div class="text-center py-5">
+      <div class="card">
+        <div class="card-body py-5">
+          <i class="fas fa-search text-muted fs-1 mb-3"></i>
+          <h4 class="text-muted">Nenhum produto encontrado</h4>
+          <% if params[:search].present? || params[:category_id].present? %>
+            <p class="text-muted">Tente ajustar os filtros ou fazer uma nova busca.</p>
+            <%= link_to "Ver todos os produtos", products_store_path(@store), class: "btn btn-primary me-2" %>
+          <% else %>
+            <p class="text-muted">Esta loja ainda não possui produtos cadastrados.</p>
+          <% end %>
+          <%= link_to "Voltar para Loja", store_path(@store), class: "btn btn-outline-secondary" %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<style>
+.product-card {
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+</style>

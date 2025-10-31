@@ -1,0 +1,2 @@
+module StoreOwner::StoresHelper
+end

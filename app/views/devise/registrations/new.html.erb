@@ -1,0 +1,57 @@
+<!-- app/views/devise/registrations/new.html.erb -->
+<div class="container">
+  <div class="row justify-content-center py-5">
+    <div class="col-md-8">
+      <div class="card shadow">
+        <div class="card-body p-5">
+          <div class="text-center mb-4">
+            <i class="fas fa-user-plus text-primary fs-1 mb-3"></i>
+            <h2 class="fw-bold">Criar Conta</h2>
+            <p class="text-muted">Junte-se à comunidade SysCommFlow</p>
+          </div>
+
+          <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+            <div class="row">
+              <div class="col-md-6">
+                <%= f.input :first_name, placeholder: "João", input_html: { class: "form-control-lg" } %>
+              </div>
+              <div class="col-md-6">
+                <%= f.input :last_name, placeholder: "Silva", input_html: { class: "form-control-lg" } %>
+              </div>
+            </div>
+            
+            <%= f.input :email, placeholder: "seu@email.com", input_html: { class: "form-control-lg" } %>
+            
+            <div class="row">
+              <div class="col-md-6">
+                <%= f.input :password, placeholder: "Mínimo 6 caracteres", input_html: { class: "form-control-lg" } %>
+              </div>
+              <div class="col-md-6">
+                <%= f.input :password_confirmation, placeholder: "Confirme a senha", input_html: { class: "form-control-lg" } %>
+              </div>
+            </div>
+
+            <%= f.input :role, collection: [['Cliente', 'customer'], ['Proprietário de Loja', 'store_owner']], 
+                        prompt: "Selecione seu tipo de conta", 
+                        input_html: { class: "form-control-lg" } %>
+
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle me-2"></i>
+              <strong>Tipos de conta:</strong><br>
+              <strong>Cliente:</strong> Compre produtos das lojas<br>
+              <strong>Proprietário:</strong> Crie e gerencie suas próprias lojas
+            </div>
+
+            <%= f.button :submit, "Criar Conta", class: "btn btn-primary btn-lg w-100 mt-3" %>
+          <% end %>
+
+          <hr class="my-4">
+          
+          <div class="text-center">
+            <p>Já tem conta? <%= link_to "Entre aqui", new_session_path(resource_name), class: "text-primary fw-bold" %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

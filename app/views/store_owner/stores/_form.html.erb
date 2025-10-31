@@ -1,0 +1,57 @@
+<!-- ===== STORE FORMS ===== -->
+
+<!-- app/views/store_owner/stores/_form.html.erb -->
+<%= simple_form_for [:store_owner, @store] do |f| %>
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Informações Básicas</h5>
+        </div>
+        <div class="card-body">
+          <%= f.input :name, placeholder: "Ex: TechStore Pro", input_html: { class: "form-control-lg" } %>
+          <%= f.input :description, as: :text, input_html: { rows: 4 } %>
+          
+          <div class="row">
+            <div class="col-md-6">
+              <%= f.input :phone, placeholder: "(11) 99999-9999" %>
+            </div>
+            <div class="col-md-6">
+              <%= f.input :email, placeholder: "contato@minhaloja.com" %>
+            </div>
+          </div>
+          
+          <%= f.input :address, as: :text, input_html: { rows: 2 } %>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Imagens</h5>
+        </div>
+        <div class="card-body">
+          <%= f.input :logo_url, label: "URL do Logo", placeholder: "https://..." %>
+          <%= f.input :banner_url, label: "URL do Banner", placeholder: "https://..." %>
+          
+          <div class="form-check">
+            <%= f.check_box :active, class: "form-check-input" %>
+            <%= f.label :active, "Loja ativa", class: "form-check-label" %>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card mt-3">
+        <div class="card-body text-center">
+          <%= f.button :submit, class: "btn btn-primary btn-lg w-100" do %>
+            <i class="fas fa-save me-2"></i>
+            <%= @store.new_record? ? "Criar Loja" : "Atualizar Loja" %>
+          <% end %>
+          
+          <%= link_to "Cancelar", store_owner_stores_path, class: "btn btn-outline-secondary w-100 mt-2" %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

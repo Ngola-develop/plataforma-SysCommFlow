@@ -1,0 +1,250 @@
+<% content_for :title, "Meu Carrinho" %>
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <!-- Header do Carrinho -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+          <i class="fas fa-shopping-cart me-2"></i>
+          Meu Carrinho
+          <% unless @cart.empty? %>
+            <span class="badge bg-primary ms-2"><%= @cart.total_items %></span>
+          <% end %>
+        </h1>
+        <%= link_to stores_path, class: "btn btn-outline-secondary" do %>
+          <i class="fas fa-store me-1"></i>
+          Continuar Comprando
+        <% end %>
+      </div>
+
+      <% unless @cart.empty? %>
+        <div class="row">
+          <!-- Itens do Carrinho -->
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">
+                  <i class="fas fa-list me-2"></i>
+                  Itens no Carrinho (<%= @cart.total_items %>)
+                </h5>
+              </div>
+              <div class="card-body p-0">
+                <% @cart_items.each_with_index do |cart_item, index| %>
+                  <div class="border-bottom <%= 'border-0' if index == @cart_items.size - 1 %> p-4">
+                    <div class="row align-items-center">
+                      <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                          <% if cart_item.product.image_url.present? %>
+                            <%= image_tag cart_item.product.image_url, 
+                                class: "rounded me-3", 
+                                style: "width: 80px; height: 80px; object-fit: cover;" %>
+                          <% else %>
+                            <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                 style="width: 80px; height: 80px;">
+                              <i class="fas fa-image text-muted fa-2x"></i>
+                            </div>
+                          <% end %>
+                          <div>
+                            <h6 class="mb-1">
+                              <%= link_to cart_item.product.name, 
+                                          store_product_path(cart_item.product.store, cart_item.product),
+                                          class: "text-decoration-none" %>
+                            </h6>
+                            <p class="text-muted small mb-1">
+                              <i class="fas fa-store"></i> <%= cart_item.product.store.name %>
+                            </p>
+                            <% if cart_item.product.description.present? %>
+                              <p class="text-muted small mb-0">
+                                <%= truncate(cart_item.product.description, length: 80) %>
+                              </p>
+                            <% end %>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="col-md-2 text-center">
+                        <div class="input-group input-group-sm" style="width: 120px;">
+                          <button class="btn btn-outline-secondary quantity-btn" 
+                                  type="button" 
+                                  data-action="decrease" 
+                                  data-product-id="<%= cart_item.product.id %>">
+                            <i class="fas fa-minus"></i>
+                          </button>
+                          <input type="text" 
+                                 class="form-control text-center quantity-input" 
+                                 value="<%= cart_item.quantity %>" 
+                                 data-product-id="<%= cart_item.product.id %>" 
+                                 readonly>
+                          <button class="btn btn-outline-secondary quantity-btn" 
+                                  type="button" 
+                                  data-action="increase" 
+                                  data-product-id="<%= cart_item.product.id %>">
+                            <i class="fas fa-plus"></i>
+                          </button>
+                        </div>
+                      </div>
+                      
+                      <div class="col-md-2 text-center">
+                        <div class="fw-medium">
+                          <%= number_to_currency(cart_item.unit_price) %>
+                        </div>
+                        <small class="text-muted">por unidade</small>
+                      </div>
+                      
+                      <div class="col-md-1 text-center">
+                        <h6 class="text-primary mb-0">
+                          <%= number_to_currency(cart_item.total_price) %>
+                        </h6>
+                      </div>
+                      
+                      <div class="col-md-1 text-end">
+                        <%= link_to remove_cart_item_path(cart_item.product), 
+                            data: { turbo_method: :delete }, 
+                            data: { confirm: "Remover este item do carrinho?" },
+                            class: "btn btn-outline-danger btn-sm" do %>
+                          <i class="fas fa-trash"></i>
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar com Resumo -->
+          <div class="col-lg-4">
+            <!-- Resumo do Carrinho -->
+            <div class="card mb-4">
+              <div class="card-header">
+                <h6 class="card-title mb-0">
+                  <i class="fas fa-calculator me-2"></i>
+                  Resumo do Carrinho
+                </h6>
+              </div>
+              <div class="card-body">
+                <div class="row mb-2">
+                  <div class="col">Subtotal:</div>
+                  <div class="col text-end">
+                    <%= number_to_currency(@cart.total_amount) %>
+                  </div>
+                </div>
+                <div class="row mb-2">
+                  <div class="col">Itens:</div>
+                  <div class="col text-end">
+                    <%= pluralize(@cart.total_items, 'produto', 'produtos') %>
+                  </div>
+                </div>
+                <hr>
+                <div class="row">
+                  <div class="col"><strong>Total:</strong></div>
+                  <div class="col text-end">
+                    <h5 class="text-primary mb-0">
+                      <%= number_to_currency(@cart.total_amount) %>
+                    </h5>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ações do Carrinho -->
+            <div class="card">
+              <div class="card-body">
+                <%= link_to new_order_path, class: "btn btn-primary btn-lg w-100 mb-3" do %>
+                  <i class="fas fa-credit-card me-2"></i>
+                  Finalizar Compra
+                <% end %>
+                
+                <%= link_to clear_cart_path, data: { turbo_method: :delete }, 
+                    data: { confirm: "Limpar todo o carrinho?" },
+                    class: "btn btn-outline-danger w-100" do %>
+                  <i class="fas fa-trash me-1"></i>
+                  Limpar Carrinho
+                <% end %>
+              </div>
+            </div>
+
+            <!-- Informação de Entrega -->
+            <div class="card mt-4">
+              <div class="card-body text-center">
+                <div class="mb-3">
+                  <i class="fas fa-truck fa-2x text-success"></i>
+                </div>
+                <h6 class="card-title">Entrega Grátis</h6>
+                <p class="card-text small text-muted mb-0">
+                  Para todos os pedidos na plataforma SysCommFlow.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% else %>
+        <!-- Carrinho Vazio -->
+        <div class="text-center py-5">
+          <div class="mb-4">
+            <i class="fas fa-shopping-cart fa-4x text-muted"></i>
+          </div>
+          <h4 class="text-muted">Seu carrinho está vazio</h4>
+          <p class="text-muted mb-4">
+            Explore nossas lojas e adicione produtos ao seu carrinho.
+          </p>
+          <%= link_to stores_path, class: "btn btn-primary btn-lg" do %>
+            <i class="fas fa-store me-2"></i>
+            Explorar Lojas
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript para controles do carrinho -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.quantity-btn').forEach(button => {
+    button.addEventListener('click', function() {
+      const productId = this.dataset.productId;
+      const action = this.dataset.action;
+      const input = document.querySelector(`input[data-product-id="${productId}"]`);
+      let quantity = parseInt(input.value);
+      
+      if (action === 'increase') {
+        quantity += 1;
+      } else if (action === 'decrease' && quantity > 1) {
+        quantity -= 1;
+      } else if (action === 'decrease' && quantity === 1) {
+        if (confirm('Remover este item do carrinho?')) {
+          window.location.href = `/cart/remove/${productId}`;
+        }
+        return;
+      }
+      
+      updateCartItem(productId, quantity);
+    });
+  });
+  
+  function updateCartItem(productId, quantity) {
+    fetch(`/cart/update/${productId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+      },
+      body: JSON.stringify({ quantity: quantity })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        location.reload();
+      } else {
+        alert('Erro ao atualizar carrinho');
+      }
+    })
+    .catch(error => {
+      console.error('Erro:', error);
+      alert('Erro ao atualizar carrinho');
+    });
+  }
+});
+</script>

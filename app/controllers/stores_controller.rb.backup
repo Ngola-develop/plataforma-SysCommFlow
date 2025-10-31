@@ -1,0 +1,35 @@
+# app/controllers/stores_controller.rb
+class StoresController < ApplicationController
+  before_action :set_store, only: [:show, :products, :contact]
+
+  def index
+    @stores = Store.active.includes(:user)
+    @stores = @stores.where('name ILIKE ?', "%#{params[:search]}%") if params[:search].present?
+    @stores = @stores.page(params[:page])
+  end
+
+  def show
+    @categories = @store.categories.includes(:products)
+    @featured_products = @store.products.active.recent.limit(8)
+    @total_products = @store.products.active.count
+  end
+
+  def products
+    @products = @store.products.active.includes(:category, :prices)
+    @products = @products.joins(:category).where(categories: { id: params[:category_id] }) if params[:category_id].present?
+    @products = @products.where('name ILIKE ?', "%#{params[:search]}%") if params[:search].present?
+    @categories = @store.categories
+  end
+
+  def contact
+    # Apenas renderiza a view de contato da loja
+  end
+
+  private
+
+  def set_store
+    @store = Store.friendly.find(params[:slug] || params[:id])
+  rescue ActiveRecord::RecordNotFound
+    redirect_to stores_path, alert: 'Loja não encontrada.'
+  end
+end

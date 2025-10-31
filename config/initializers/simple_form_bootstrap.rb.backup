@@ -1,0 +1,14 @@
+SimpleForm.setup do |config|
+  config.boolean_style = :nested
+  config.button_class = 'btn'
+  config.default_button_class = 'btn-primary'
+  config.default_form_class = 'simple_form'
+  config.error_notification_class = 'alert alert-danger'
+  config.label_class = 'form-label'
+  config.wrapper_mappings = {
+    check_boxes: :vertical_collection,
+    radio_buttons: :vertical_collection,
+    file: :vertical_file,
+    boolean: :vertical_boolean
+  }
+end
